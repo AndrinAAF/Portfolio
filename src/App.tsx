@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react'
+import Footer from './components/Footer'
+import MountainDivider from './components/MountainDivider'
+import Navbar from './components/Navbar'
+import Snowfall from './components/Snowfall'
+import { useSiteData } from './data/siteStore'
+import Admin from './pages/Admin'
+import Gallery from './sections/Gallery'
+import Hero from './sections/Hero'
+import Inquiries from './sections/Inquiries'
+import Me from './sections/Me'
+import Setup from './sections/Setup'
+import Spots from './sections/Spots'
+
+function isOnAdminRoute(): boolean {
+  return window.location.pathname === '/admin' || window.location.hash === '#admin'
+}
+
+export default function App() {
+  const [adminView, setAdminView] = useState<boolean>(() => isOnAdminRoute())
+  const { data } = useSiteData()
+
+  useEffect(() => {
+    const syncRoute = () => setAdminView(isOnAdminRoute())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
+    }
+  }, [])
+
+  const openAdmin = () => {
+    window.history.pushState(null, '', '/admin')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    setAdminView(true)
+  }
+
+  const openHome = () => {
+    window.history.pushState(null, '', '/')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    setAdminView(false)
+  }
+
+  if (adminView) {
+    return <Admin onNavigateHome={openHome} />
+  }
+
+  return (
+    <>
+      <Navbar />
+      {/* Schneefall-Bereich: reicht nur bis und mit dem Bergbild und liegt hinter den Inhalten */}
+      <div className="relative">
+        {data.heroSnow !== false && <Snowfall />}
+        <main>
+          <Hero />
+          <Me />
+          <Setup />
+          <Gallery />
+          <Spots />
+          <Inquiries />
+        </main>
+        <MountainDivider />
+      </div>
+      <Footer onOpenAdmin={openAdmin} />
+    </>
+  )
+}

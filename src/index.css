@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-monster: #95d600;
+}
+
+html {
+  scroll-padding-top: 8rem;
+  color-scheme: dark;
+}
+
+/* Schlanke dunkle Scrollbar (Seiten- & Standort-Listen) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-monster);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #27272a #09090b;
+  }
+}
+
+body {
+  @apply bg-black font-sans text-zinc-200 antialiased;
+}
+
+::selection {
+  @apply bg-lime-400/40 text-white;
+}
+
+/* Grünes Aufleuchten beim Hovern */
+.glow-hover {
+  transition:
+    color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.glow-hover:hover {
+  color: var(--color-monster);
+  text-shadow:
+    0 0 6px rgb(149 214 0 / 0.9),
+    0 0 18px rgb(149 214 0 / 0.7),
+    0 0 40px rgb(149 214 0 / 0.5);
+}
+
+/* Dunkles Schwarz-Weiss-Design für die Standort-Karte */
+.spots-map {
+  background: #09090b;
+}
+
+.spots-map .leaflet-tile-pane {
+  filter: grayscale(100%) brightness(0.7) contrast(1.22);
+}
+
+.spots-map .leaflet-bar {
+  border: 1px solid rgb(255 255 255 / 0.15) !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.7) !important;
+}
+
+.spots-map .leaflet-bar a {
+  background-color: rgb(10 10 10 / 0.9) !important;
+  color: #ffffff !important;
+  border-bottom-color: rgb(255 255 255 / 0.12) !important;
+  transition: color 0.2s ease;
+}
+
+.spots-map .leaflet-bar a:hover {
+  background-color: #141414 !important;
+  color: var(--color-monster) !important;
+}
+
+.spots-map .leaflet-popup-content-wrapper,
+.spots-map .leaflet-popup-tip {
+  background: #0c0c0e !important;
+  color: #ffffff !important;
+  border: 1px solid rgb(149 214 0 / 0.45);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.85) !important;
+}
+
+.spots-map .leaflet-popup-close-button {
+  color: #a1a1aa !important;
+}
+
+.spots-map .leaflet-control-attribution {
+  background: rgb(0 0 0 / 0.65) !important;
+  color: #52525b !important;
+  font-size: 10px !important;
+}
+
+.spots-map .leaflet-control-attribution a {
+  color: #71717a !important;
+}

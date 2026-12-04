@@ -1,0 +1,89 @@
+{
+  "riderProfile": {
+    "fullName": "Andrin Affolter",
+    "avatarUrl": "/uploads/1796337963044-eb4f3bea.jpeg",
+    "country": "Switzerland",
+    "crestUrl": "",
+    "birthDate": "2008-10-05",
+    "ridingSince": "2019"
+  },
+  "about": [
+    "When I first got out on the snow at around two years old, my parents started me on skis. I stayed on them all the way through fifth grade until I could carve properly and hold my own on the mountain, but it never really felt like my thing.",
+    "The moment I finally stepped onto a snowboard, everything changed. I’d never had so much fun on snow.",
+    "From then on, I was completely hooked. It’s hard to beat that feeling of laying down a clean edge, floating through deep powder, or putting in laps at the park trying to dial in a new trick. I genuinely love every part of being up there, from first chair to the last hike back up. Ever since that first day, my goal has been pretty simple: keep pushing my riding as far as I can and eventually make it as a sponsored snowboarder."
+  ],
+  "spots": [
+    {
+      "id": "spot-lenk",
+      "name": "Lenk",
+      "region": "Simmental, BE",
+      "lat": 46.4567,
+      "lng": 7.4419
+    },
+    {
+      "id": "spot-schilthorn",
+      "name": "Schilthorn",
+      "region": "Lauterbrunnen, BE",
+      "lat": 46.5573,
+      "lng": 7.8352
+    },
+    {
+      "id": "spot-1796335022728",
+      "name": "Riederalp",
+      "region": "Valais, VS",
+      "lat": 46.3782,
+      "lng": 8.03348
+    },
+    {
+      "id": "spot-1796335046316",
+      "name": "Bettmeralp",
+      "region": "Valais, VS",
+      "lat": 46.39059,
+      "lng": 8.0628
+    },
+    {
+      "id": "spot-1796335054690",
+      "name": "Fiescheralp",
+      "region": "Goms, VS",
+      "lat": 46.41218,
+      "lng": 8.10199
+    },
+    {
+      "id": "spot-1796335092571",
+      "name": "Grindelwald",
+      "region": "Bernese Oberland, BE",
+      "lat": 46.62427,
+      "lng": 8.03675
+    },
+    {
+      "id": "spot-1796336535993",
+      "name": "Zermatt",
+      "region": "Valais, VS",
+      "lat": 46.02121,
+      "lng": 7.74925
+    }
+  ],
+  "gallery": [],
+  "setup": [
+    {
+      "id": "gear-1796336717253",
+      "category": "Snowboard",
+      "brand": "Nitro",
+      "model": "Team 2024",
+      "specs": "159w"
+    },
+    {
+      "id": "gear-1796336752158",
+      "category": "Bindings",
+      "brand": "Union",
+      "model": "Ultra",
+      "specs": ""
+    }
+  ],
+  "stance": "Goofy · +15° / -14°",
+  "contact": {
+    "headline": "Ride With Me & Inquiries",
+    "text": "Open for sponsorships, photo & video shoots, or laps on the mountain. Drop a message right here or reach out on Instagram.",
+    "email": "andrin.affolter@aminet.ch"
+  }
+}
