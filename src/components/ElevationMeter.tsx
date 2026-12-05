@@ -8,9 +8,9 @@ const BASE_ALTITUDE = 1050
 const STATIONS = [
   { href: '#top', label: 'Summit', pos: 0 },
   { href: '#me', label: 'Me', pos: 0.2 },
-  { href: '#setup', label: 'Setup', pos: 0.4 },
-  { href: '#gallery', label: 'Gallery', pos: 0.6 },
-  { href: '#spots', label: 'Spots', pos: 0.8 },
+  { href: '#gallery', label: 'Gallery', pos: 0.4 },
+  { href: '#spots', label: 'Spots', pos: 0.6 },
+  { href: '#setup', label: 'Setup', pos: 0.8 },
   { href: '#inquiries', label: 'Base', pos: 1 },
 ]
 

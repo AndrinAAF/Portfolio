@@ -1,3 +1,5 @@
+import { assetUrl } from '../data/siteStore'
+
 type Props = {
   country: string
   crestUrl?: string
@@ -6,7 +8,7 @@ type Props = {
 
 export default function CountryCrest({ country, crestUrl, className = 'h-7 w-auto' }: Props) {
   if (crestUrl) {
-    return <img src={crestUrl} alt={`${country} coat of arms`} className={`${className} object-contain`} />
+    return <img src={assetUrl(crestUrl)} alt={`${country} coat of arms`} className={`${className} object-contain`} />
   }
 
   const normalized = country.trim().toLowerCase()

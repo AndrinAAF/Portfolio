@@ -1,29 +1,22 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+# Build and deploy Vite + React app to GitHub Pages
+name: Deploy Vite site to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,13 +24,46 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch latest YouTube Shorts snapshot for static build
+        run: |
+          node -e '
+            (async () => {
+              const fs = require("node:fs");
+              const res = await fetch("https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH7IYlCosQRYoDOV8k25oQNQ");
+              if (!res.ok) return;
+              const xml = await res.text();
+              const decode = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "\x27");
+              const shorts = [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([^<]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]*)<\/published>[\s\S]*?<\/entry>/g)]
+                .map((m) => ({ youtubeId: m[1].trim(), title: decode(m[2].trim()), publishedAt: m[3].trim() }));
+              fs.mkdirSync("public/data", { recursive: true });
+              fs.writeFileSync("public/data/shorts.json", JSON.stringify({ ok: true, shorts }, null, 2));
+            })().catch(() => {});
+          '
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Add SPA 404 fallback
+        run: cp dist/index.html dist/404.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: "./dist"
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

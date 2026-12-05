@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
+import { assetUrl } from '../data/siteStore'
 
 function GondolaCabin({ scale = 1 }: { scale?: number }) {
   return (
@@ -39,7 +40,7 @@ export default function MountainDivider() {
     <div ref={containerRef} className="pointer-events-none relative w-full overflow-hidden select-none">
       <motion.div style={{ y: mountainY, scale: 1.06 }} className="relative w-full origin-top">
         <img
-          src="/mountains.jpg"
+          src={assetUrl('/mountains.jpg')}
           alt=""
           aria-hidden="true"
           className="block h-auto min-h-40 w-full object-cover object-bottom"

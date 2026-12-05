@@ -195,12 +195,19 @@ function normalizeSiteData(json: Partial<SiteData>): SiteData {
   }
 }
 
+export function assetUrl(path: string): string {
+  if (!path) return ''
+  if (/^(https?:|data:|blob:)/i.test(path)) return path
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`
+}
+
 export function fetchSiteData(): Promise<SiteData> {
   if (inflightFetch) return inflightFetch
   inflightFetch = (async () => {
     try {
-      const res = await fetch('/api/site', { cache: 'no-store' })
-      if (res.ok) {
+      const res = await fetch(assetUrl('/api/site'), { cache: 'no-store' })
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const json = (await res.json()) as Partial<SiteData>
         const normalized = normalizeSiteData(json)
         cachedSiteData = normalized
@@ -211,8 +218,8 @@ export function fetchSiteData(): Promise<SiteData> {
     }
 
     try {
-      const res = await fetch('/data/site.json', { cache: 'no-store' })
-      if (res.ok) {
+      const res = await fetch(assetUrl('/data/site.json'), { cache: 'no-store' })
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const json = (await res.json()) as Partial<SiteData>
         const normalized = normalizeSiteData(json)
         cachedSiteData = normalized
@@ -399,17 +406,33 @@ export function fetchYoutubeShorts(forceRefresh = false): Promise<YoutubeShort[]
 
   const req = (async () => {
     try {
-      const res = await fetch(forceRefresh ? '/api/youtube-shorts?refresh=1' : '/api/youtube-shorts', {
-        cache: 'no-store',
-      })
-      if (!res.ok) return cachedShorts ?? []
-      const json = (await res.json()) as { shorts?: YoutubeShort[] }
-      const list = Array.isArray(json.shorts) ? json.shorts : []
-      cachedShorts = list
-      return list
+      const res = await fetch(
+        assetUrl(forceRefresh ? '/api/youtube-shorts?refresh=1' : '/api/youtube-shorts'),
+        { cache: 'no-store' },
+      )
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const json = (await res.json()) as { shorts?: YoutubeShort[] }
+        const list = Array.isArray(json.shorts) ? json.shorts : []
+        cachedShorts = list
+        return list
+      }
     } catch {
-      return cachedShorts ?? []
+      // Static hosting fallback below
     }
+
+    try {
+      const res = await fetch(assetUrl('/data/shorts.json'), { cache: 'no-store' })
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const json = (await res.json()) as { shorts?: YoutubeShort[] }
+        const list = Array.isArray(json.shorts) ? json.shorts : []
+        cachedShorts = list
+        return list
+      }
+    } catch {
+      // Ignore
+    }
+
+    return cachedShorts ?? []
   })().finally(() => {
     inflightShorts = null
   })

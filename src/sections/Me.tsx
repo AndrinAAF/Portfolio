@@ -1,7 +1,7 @@
 import { User } from 'lucide-react'
 import CountryCrest from '../components/CountryCrest'
 import Section from '../components/Section'
-import { calculateAge, DEFAULT_RIDER_PROFILE, useSiteData } from '../data/siteStore'
+import { assetUrl, calculateAge, DEFAULT_RIDER_PROFILE, useSiteData } from '../data/siteStore'
 
 function formatRidingSince(raw: string): string {
   const trimmed = raw.trim()
@@ -23,7 +23,7 @@ export default function Me() {
         <div className="h-28 w-28 shrink-0 overflow-hidden rounded-full border-2 border-white/15 bg-zinc-800 shadow-xl sm:h-32 sm:w-32">
           {riderProfile.avatarUrl ? (
             <img
-              src={riderProfile.avatarUrl}
+              src={assetUrl(riderProfile.avatarUrl)}
               alt={riderProfile.fullName}
               className="h-full w-full object-cover"
             />

@@ -4,7 +4,7 @@ import Footer from './components/Footer'
 import MountainDivider from './components/MountainDivider'
 import Navbar from './components/Navbar'
 import Snowfall from './components/Snowfall'
-import { useSiteData } from './data/siteStore'
+import { assetUrl, useSiteData } from './data/siteStore'
 import Admin from './pages/Admin'
 import Gallery from './sections/Gallery'
 import Hero from './sections/Hero'
@@ -14,7 +14,8 @@ import Setup from './sections/Setup'
 import Spots from './sections/Spots'
 
 function isOnAdminRoute(): boolean {
-  return window.location.pathname === '/admin' || window.location.hash === '#admin'
+  const path = window.location.pathname.replace(/\/$/, '')
+  return path.endsWith('/admin') || window.location.hash === '#admin'
 }
 
 export default function App() {
@@ -32,13 +33,13 @@ export default function App() {
   }, [])
 
   const openAdmin = () => {
-    window.history.pushState(null, '', '/admin')
+    window.history.pushState(null, '', assetUrl('/admin'))
     window.scrollTo({ top: 0, behavior: 'instant' })
     setAdminView(true)
   }
 
   const openHome = () => {
-    window.history.pushState(null, '', '/')
+    window.history.pushState(null, '', import.meta.env.BASE_URL || '/')
     window.scrollTo({ top: 0, behavior: 'instant' })
     setAdminView(false)
   }

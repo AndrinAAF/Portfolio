@@ -25,6 +25,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
 import CountryCrest from '../components/CountryCrest'
 import {
+  assetUrl,
   calculateAge,
   clearAdminToken,
   DEFAULT_CONTACT,
@@ -516,7 +517,7 @@ export default function Admin({ onNavigateHome }: Props) {
       <div className="flex min-h-screen flex-col items-center justify-center bg-black px-6">
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-950 p-8 shadow-2xl">
           <div className="flex flex-col items-center text-center">
-            <img src="/logo.png" alt="Andrin" className="h-20 w-auto" />
+            <img src={assetUrl('/logo.png')} alt="Andrin" className="h-20 w-auto" />
             <h1 className="mt-4 flex items-center gap-2 text-2xl font-extrabold uppercase italic tracking-wide text-monster">
               <Lock size={20} /> Admin Login
             </h1>
@@ -572,7 +573,7 @@ export default function Admin({ onNavigateHome }: Props) {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
-            <img src="/logo.png" alt="Andrin" className="h-12 w-auto" />
+            <img src={assetUrl('/logo.png')} alt="Andrin" className="h-12 w-auto" />
             <span className="rounded bg-monster/15 px-2.5 py-1 text-xs font-extrabold uppercase italic tracking-wider text-monster">
               Admin Panel
             </span>
@@ -657,7 +658,7 @@ export default function Admin({ onNavigateHome }: Props) {
                 <div className="h-32 w-32 overflow-hidden rounded-full border-2 border-white/15 bg-zinc-800">
                   {riderProfile.avatarUrl ? (
                     <img
-                      src={riderProfile.avatarUrl}
+                      src={assetUrl(riderProfile.avatarUrl)}
                       alt={riderProfile.fullName}
                       className="h-full w-full object-cover"
                     />
@@ -1244,14 +1245,14 @@ export default function Admin({ onNavigateHome }: Props) {
                   <div className="relative aspect-[4/3] w-full bg-zinc-900">
                     {item.mediaType === 'video' ? (
                       <video
-                        src={item.src}
+                        src={assetUrl(item.src)}
                         controls
                         preload="metadata"
                         className="h-full w-full object-cover"
                       />
                     ) : (
                       <img
-                        src={item.src}
+                        src={assetUrl(item.src)}
                         alt={item.caption || 'Gallery'}
                         className="h-full w-full object-cover"
                       />

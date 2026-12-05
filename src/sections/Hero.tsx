@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import { profile } from '../data/content'
+import { assetUrl } from '../data/siteStore'
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null)
@@ -20,7 +21,7 @@ export default function Hero() {
       <div className="relative h-[calc(100svh-7rem)] min-h-[520px] w-full overflow-hidden">
         <motion.div style={{ y: imageY, scale: imageScale }} className="absolute inset-0">
           <motion.img
-            src="/hero.png"
+            src={assetUrl('/hero.png')}
             alt="Andrin Affolter snowboarding"
             initial={{ scale: 1.08, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}

@@ -1,4 +1,5 @@
 import type { SocialPlatform } from '../data/content'
+import { assetUrl } from '../data/siteStore'
 
 export function SocialIcon({
   platform,
@@ -43,7 +44,7 @@ export function SocialIcon({
     case 'monsterArmy':
       return (
         <img
-          src="/monster-army-white.png"
+          src={assetUrl('/monster-army-white.png')}
           alt=""
           aria-hidden="true"
           className={`${imgSize} w-auto object-contain`}

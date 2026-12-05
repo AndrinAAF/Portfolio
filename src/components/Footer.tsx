@@ -1,4 +1,5 @@
 import { profile, socialLinks } from '../data/content'
+import { assetUrl } from '../data/siteStore'
 import { SocialIcon } from './icons'
 
 type Props = {
@@ -40,7 +41,7 @@ export default function Footer({ onOpenAdmin }: Props) {
           {/* Signature logo on the right */}
           <a href="#top" aria-label="Back to top" className="self-center sm:self-auto">
             <img
-              src="/logo.png"
+              src={assetUrl('/logo.png')}
               alt={`${profile.firstName} ${profile.lastName}`}
               className="h-28 w-auto transition-[filter] duration-300 hover:drop-shadow-[0_0_12px_rgba(149,214,0,0.9)] sm:h-36 md:h-44"
             />
@@ -56,7 +57,7 @@ export default function Footer({ onOpenAdmin }: Props) {
           <p className="mt-2">
             You&apos;re the owner?{' '}
             <a
-              href="/admin"
+              href={assetUrl('/admin')}
               onClick={(e) => {
                 e.preventDefault()
                 onOpenAdmin()

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { navLinks } from '../data/content'
+import { assetUrl } from '../data/siteStore'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -31,7 +32,7 @@ export default function Navbar() {
         {/* Centered signature logo */}
         <a href="#top" className="justify-self-center" aria-label="Back to top">
           <img
-            src="/logo.png"
+            src={assetUrl('/logo.png')}
             alt="Andrin"
             className="h-20 w-auto transition-transform duration-300 ease-out hover:scale-110 sm:h-24"
           />

@@ -1,6 +1,6 @@
 import { Eye, EyeOff, RefreshCw } from 'lucide-react'
 import { useMemo, useState, type MouseEvent } from 'react'
-import type { GearItem } from '../data/siteStore'
+import { assetUrl, type GearItem } from '../data/siteStore'
 
 type Props = {
   stance: string
@@ -281,7 +281,7 @@ export default function SnowboardShowcase({ stance, setup }: Props) {
           <div style={{ backfaceVisibility: 'hidden' }} className="w-full">
             <svg viewBox="0 0 1024 256" className="block h-auto w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.9)]">
               <g transform={`translate(512, 122) rotate(${topsheetRotation})`}>
-                <image href="/board-top.png" x="-101.5" y="-512" width="203" height="1024" />
+                <image href={assetUrl('/board-top.png')} x="-101.5" y="-512" width="203" height="1024" />
               </g>
 
               {showBindings && (
@@ -354,7 +354,7 @@ export default function SnowboardShowcase({ stance, setup }: Props) {
             <svg viewBox="0 0 1024 256" className="block h-auto w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.9)]">
               {/* -90° richtet den NITRO-Schriftzug auf der Base aufrecht von links nach rechts aus */}
               <g transform="translate(512, 122) rotate(-90)">
-                <image href="/board-base.png" x="-101" y="-512" width="202" height="1024" />
+                <image href={assetUrl('/board-base.png')} x="-101" y="-512" width="202" height="1024" />
               </g>
               <text
                 x="512"

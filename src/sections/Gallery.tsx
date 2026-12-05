@@ -3,7 +3,7 @@ import { Play, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Section from '../components/Section'
-import { fetchYoutubeShorts, useSiteData, type GalleryItem, type YoutubeShort } from '../data/siteStore'
+import { assetUrl, fetchYoutubeShorts, useSiteData, type GalleryItem, type YoutubeShort } from '../data/siteStore'
 
 type GalleryFilter = 'all' | 'shorts' | 'photos' | 'videos'
 
@@ -122,7 +122,7 @@ export default function Gallery() {
                 {item.mediaType === 'video' ? (
                   <div className="relative">
                     <video
-                      src={item.src}
+                      src={assetUrl(item.src)}
                       muted
                       loop
                       playsInline
@@ -178,7 +178,7 @@ export default function Gallery() {
                   </div>
                 ) : (
                   <img
-                    src={item.src}
+                    src={assetUrl(item.src)}
                     alt={item.caption || 'Snowboard Gallery'}
                     loading="lazy"
                     className="block w-full grayscale transition duration-500 group-hover:grayscale-0"
@@ -222,7 +222,7 @@ export default function Gallery() {
               >
                 {selected.mediaType === 'video' ? (
                   <video
-                    src={selected.src}
+                    src={assetUrl(selected.src)}
                     controls
                     autoPlay
                     playsInline
@@ -240,7 +240,7 @@ export default function Gallery() {
                   </div>
                 ) : (
                   <img
-                    src={selected.src}
+                    src={assetUrl(selected.src)}
                     alt={selected.caption || 'Snowboard Gallery'}
                     className="max-h-[82vh] max-w-full rounded-lg border border-white/15 object-contain"
                   />
