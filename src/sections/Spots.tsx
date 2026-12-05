@@ -11,15 +11,22 @@ function createSpotPinIcon(active: boolean) {
     ? 'drop-shadow(0 0 10px rgba(149,214,0,0.95)) drop-shadow(0 3px 6px rgba(0,0,0,0.8))'
     : 'drop-shadow(0 0 5px rgba(149,214,0,0.5)) drop-shadow(0 3px 6px rgba(0,0,0,0.85))'
   const scale = active ? 'scale(1.15)' : 'scale(1)'
+  const activeClass = active ? ' spot-pulse-ring--active' : ''
+
   return L.divIcon({
     className: '',
-    iconSize: [30, 42],
-    iconAnchor: [15, 42],
-    popupAnchor: [0, -38],
-    html: `<svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg" style="filter:${glow};transform:${scale};transform-origin:bottom center;transition:transform 0.2s ease">
-      <path d="M15 1C7.27 1 1 7.27 1 15c0 10.5 14 25.5 14 25.5S29 25.5 29 15C29 7.27 22.73 1 15 1Z" fill="#95d600" stroke="#09090b" stroke-width="2"/>
-      <circle cx="15" cy="15" r="5" fill="#09090b"/>
-    </svg>`,
+    iconSize: [44, 56],
+    iconAnchor: [22, 43],
+    popupAnchor: [0, -40],
+    html: `<div style="position:relative;width:44px;height:56px;overflow:visible">
+      <span class="spot-pulse-ring${activeClass}"></span>
+      <span class="spot-pulse-ring spot-pulse-ring--delay${activeClass}"></span>
+      <span class="spot-tip-dot"></span>
+      <svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:7px;top:2px;filter:${glow};transform:${scale};transform-origin:15px 41px;transition:transform 0.2s ease">
+        <path d="M15 1C7.27 1 1 7.27 1 15c0 10.5 14 25.5 14 25.5S29 25.5 29 15C29 7.27 22.73 1 15 1Z" fill="#95d600" stroke="#09090b" stroke-width="2"/>
+        <circle cx="15" cy="15" r="5" fill="#09090b"/>
+      </svg>
+    </div>`,
   })
 }
 
@@ -127,51 +134,49 @@ export default function Spots() {
           <div className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_36px_rgba(0,0,0,0.75)]" />
         </div>
 
-        {/* Spot list on the right (solid opaque background so snow stays completely behind) */}
-        <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-zinc-950 p-6">
-          <div>
-            {spots.length === 0 ? (
-              <p className="py-6 text-sm text-zinc-500">No spots added yet.</p>
-            ) : (
-              <ul className="max-h-80 divide-y divide-white/10 overflow-y-auto pr-2">
-                {spots.map((spot) => {
-                  const isSelected = spot.id === activeId
-                  return (
-                    <li key={spot.id}>
-                      <button
-                        type="button"
-                        onClick={() => focusSpot(spot)}
-                        className="group flex w-full cursor-pointer items-center gap-3.5 py-4 text-left"
-                      >
-                        <MapPin
-                          size={20}
-                          className={`shrink-0 transition-colors duration-200 ${
+        {/* Spot list on the right (uses the full box height before scrolling) */}
+        <div className="flex max-h-[382px] flex-col rounded-xl border border-white/10 bg-zinc-950 p-5 sm:max-h-[442px]">
+          {spots.length === 0 ? (
+            <p className="py-6 text-sm text-zinc-500">No spots added yet.</p>
+          ) : (
+            <ul className="min-h-0 flex-1 divide-y divide-white/10 overflow-y-auto pr-2">
+              {spots.map((spot) => {
+                const isSelected = spot.id === activeId
+                return (
+                  <li key={spot.id}>
+                    <button
+                      type="button"
+                      onClick={() => focusSpot(spot)}
+                      className="group flex w-full cursor-pointer items-center gap-3.5 py-3.5 text-left"
+                    >
+                      <MapPin
+                        size={20}
+                        className={`shrink-0 transition-colors duration-200 ${
+                          isSelected ? 'text-monster' : 'text-white group-hover:text-monster'
+                        }`}
+                      />
+                      <span>
+                        <span
+                          className={`block text-lg font-extrabold uppercase italic tracking-wide transition-colors duration-200 ${
                             isSelected ? 'text-monster' : 'text-white group-hover:text-monster'
                           }`}
-                        />
-                        <span>
-                          <span
-                            className={`block text-lg font-extrabold uppercase italic tracking-wide transition-colors duration-200 ${
-                              isSelected ? 'text-monster' : 'text-white group-hover:text-monster'
-                            }`}
-                          >
-                            {spot.name}
-                          </span>
-                          <span className="block text-sm text-zinc-500">{spot.region}</span>
+                        >
+                          {spot.name}
                         </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
+                        <span className="block text-sm text-zinc-500">{spot.region}</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
 
           {activeId && (
             <button
               type="button"
               onClick={resetView}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 self-start text-xs font-extrabold uppercase italic tracking-wider text-zinc-400 transition-colors hover:text-monster"
+              className="mt-3 inline-flex shrink-0 cursor-pointer items-center gap-2 self-start border-t border-white/10 pt-3 text-xs font-extrabold uppercase italic tracking-wider text-zinc-400 transition-colors hover:text-monster"
             >
               <RotateCcw size={14} /> Show all spots
             </button>

@@ -15,6 +15,7 @@ import {
   Mail,
   MapPin,
   Plus,
+  RefreshCw,
   Search,
   Snowflake,
   Trash2,
@@ -32,6 +33,7 @@ import {
   deleteUploadedFile,
   fetchInquiries,
   fetchSiteData,
+  fetchYoutubeShorts,
   loginAdmin,
   saveSiteData,
   uploadMediaFile,
@@ -41,6 +43,7 @@ import {
   type InquiryMessage,
   type RiderProfile,
   type SiteData,
+  type YoutubeShort,
 } from '../data/siteStore'
 import type { Spot } from '../data/spots'
 
@@ -80,6 +83,8 @@ export default function Admin({ onNavigateHome }: Props) {
   // Site data state
   const [siteData, setSiteData] = useState<SiteData>({
     heroSnow: true,
+    youtubeShortsEnabled: true,
+    hiddenShortIds: [],
     riderProfile: DEFAULT_RIDER_PROFILE,
     about: [],
     spots: [],
@@ -90,6 +95,8 @@ export default function Admin({ onNavigateHome }: Props) {
   })
   const [aboutText, setAboutText] = useState('')
   const [inquiries, setInquiries] = useState<InquiryMessage[]>([])
+  const [youtubeShorts, setYoutubeShorts] = useState<YoutubeShort[]>([])
+  const [syncingShorts, setSyncingShorts] = useState(false)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
@@ -150,6 +157,7 @@ export default function Admin({ onNavigateHome }: Props) {
       setAboutText(loaded.about.join('\n\n'))
     })
     void fetchInquiries().then((list) => setInquiries(list))
+    void fetchYoutubeShorts().then((list) => setYoutubeShorts(list))
   }, [authenticated])
 
   useEffect(() => {
@@ -1097,6 +1105,101 @@ export default function Admin({ onNavigateHome }: Props) {
               >
                 <Check size={15} /> Save Captions
               </button>
+            )}
+          </div>
+
+          {/* YouTube Shorts Auto-Sync (@AndrinSnowboarding) */}
+          <div className="mt-6 rounded-xl border border-white/10 bg-black p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-extrabold uppercase italic tracking-wider text-white">
+                  YouTube Shorts Auto-Sync (@AndrinSnowboarding)
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Automatically shows Shorts from your YouTube channel as native videos in the Gallery.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={syncingShorts}
+                  onClick={() => {
+                    setSyncingShorts(true)
+                    void fetchYoutubeShorts(true)
+                      .then((list) => {
+                        setYoutubeShorts(list)
+                        flashStatus(`Synced ${list.length} YouTube ${list.length === 1 ? 'Short' : 'Shorts'}!`)
+                      })
+                      .finally(() => setSyncingShorts(false))
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold italic text-zinc-300 transition hover:border-monster hover:text-monster"
+                >
+                  <RefreshCw size={13} className={syncingShorts ? 'animate-spin' : ''} /> Sync Now
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next: SiteData = {
+                      ...siteData,
+                      youtubeShortsEnabled: siteData.youtubeShortsEnabled === false,
+                    }
+                    void persist(
+                      next,
+                      next.youtubeShortsEnabled ? 'YouTube Shorts enabled!' : 'YouTube Shorts hidden.',
+                    )
+                  }}
+                  className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-extrabold uppercase italic tracking-wider transition ${
+                    siteData.youtubeShortsEnabled !== false
+                      ? 'bg-monster text-black'
+                      : 'border border-white/15 bg-zinc-950 text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {siteData.youtubeShortsEnabled !== false ? 'Auto-Sync On' : 'Off'}
+                </button>
+              </div>
+            </div>
+
+            {siteData.youtubeShortsEnabled !== false && youtubeShorts.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-3 border-t border-white/10 pt-4">
+                {youtubeShorts.map((short) => {
+                  const isHidden = (siteData.hiddenShortIds ?? []).includes(short.youtubeId)
+                  return (
+                    <div
+                      key={short.youtubeId}
+                      className={`flex items-center gap-3 rounded-lg border p-2 pr-3 ${
+                        isHidden ? 'border-white/5 bg-zinc-950/50 opacity-50' : 'border-white/10 bg-zinc-950'
+                      }`}
+                    >
+                      <img
+                        src={`https://i.ytimg.com/vi/${short.youtubeId}/hqdefault.jpg`}
+                        alt={short.title}
+                        className="h-12 w-9 rounded object-cover"
+                      />
+                      <div className="max-w-48">
+                        <p className="truncate text-xs font-bold text-white">{short.title}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const current = siteData.hiddenShortIds ?? []
+                            const nextHidden = isHidden
+                              ? current.filter((id) => id !== short.youtubeId)
+                              : [...current, short.youtubeId]
+                            void persist(
+                              { ...siteData, hiddenShortIds: nextHidden },
+                              isHidden ? 'Short shown in Gallery.' : 'Short hidden from Gallery.',
+                            )
+                          }}
+                          className="mt-0.5 cursor-pointer text-[11px] font-bold italic text-monster hover:underline"
+                        >
+                          {isHidden ? 'Show in Gallery' : 'Hide'}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             )}
           </div>
 

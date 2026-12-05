@@ -54,6 +54,53 @@ function readJsonBody(req: IncomingMessage, maxBytes = 2 * 1024 * 1024): Promise
 const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.jfif', '.png', '.webp', '.gif', '.avif', '.svg'])
 const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm', '.mov', '.m4v', '.ogg'])
 
+// @AndrinSnowboarding -> Channel ID UC7IYlCosQRYoDOV8k25oQNQ -> Official Shorts Playlist UUSH7IYlCosQRYoDOV8k25oQNQ
+const YOUTUBE_SHORTS_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH7IYlCosQRYoDOV8k25oQNQ'
+
+type CachedShorts = {
+  fetchedAt: number
+  shorts: { youtubeId: string; title: string; publishedAt: string }[]
+}
+
+let shortsCache: CachedShorts | null = null
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+}
+
+async function loadYoutubeShorts(forceRefresh: boolean): Promise<CachedShorts['shorts']> {
+  const now = Date.now()
+  if (!forceRefresh && shortsCache && now - shortsCache.fetchedAt < 5 * 60 * 1000) {
+    return shortsCache.shorts
+  }
+
+  const res = await fetch(YOUTUBE_SHORTS_FEED_URL, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PortfolioBot/1.0)' },
+  })
+  if (!res.ok) {
+    return shortsCache?.shorts ?? []
+  }
+  const xml = await res.text()
+  const entries = [
+    ...xml.matchAll(
+      /<entry>[\s\S]*?<yt:videoId>([^<]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]*)<\/published>[\s\S]*?<\/entry>/g,
+    ),
+  ].map((m) => ({
+    youtubeId: m[1].trim(),
+    title: decodeXmlEntities(m[2].trim()),
+    publishedAt: m[3].trim(),
+  }))
+
+  shortsCache = { fetchedAt: now, shorts: entries }
+  return entries
+}
+
 const MIME_BY_EXT: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -167,6 +214,13 @@ function portfolioApiPlugin(): Plugin {
           return
         }
 
+        if (url === '/api/youtube-shorts' && req.method === 'GET') {
+          const force = (req.url ?? '').includes('refresh=1')
+          const shorts = await loadYoutubeShorts(force)
+          sendJson(res, 200, { ok: true, shorts })
+          return
+        }
+
         if (url === '/api/site' && req.method === 'GET') {
           if (!fs.existsSync(dataFile)) {
             sendJson(res, 200, { about: [], spots: [], gallery: [] })
@@ -187,6 +241,8 @@ function portfolioApiPlugin(): Plugin {
           }
           const body = (await readJsonBody(req)) as {
             heroSnow?: unknown
+            youtubeShortsEnabled?: unknown
+            hiddenShortIds?: unknown
             about?: unknown
             spots?: unknown
             gallery?: unknown
@@ -196,12 +252,14 @@ function portfolioApiPlugin(): Plugin {
             riderProfile?: unknown
           }
           if (!Array.isArray(body.about) || !Array.isArray(body.spots) || !Array.isArray(body.gallery)) {
-            sendJson(res, 400, { ok: false, error: 'Ungültige Datenstruktur.' })
+            sendJson(res, 400, { ok: false, error: 'Invalid data format.' })
             return
           }
           ensureDirs()
           const nextSite = {
             heroSnow: typeof body.heroSnow === 'boolean' ? body.heroSnow : true,
+            youtubeShortsEnabled: typeof body.youtubeShortsEnabled === 'boolean' ? body.youtubeShortsEnabled : true,
+            hiddenShortIds: Array.isArray(body.hiddenShortIds) ? body.hiddenShortIds : [],
             riderProfile: body.riderProfile && typeof body.riderProfile === 'object' ? body.riderProfile : {},
             about: body.about,
             spots: body.spots,

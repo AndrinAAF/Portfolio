@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import ElevationMeter from './components/ElevationMeter'
 import Footer from './components/Footer'
 import MountainDivider from './components/MountainDivider'
 import Navbar from './components/Navbar'
@@ -49,15 +50,16 @@ export default function App() {
   return (
     <>
       <Navbar />
+      <ElevationMeter />
       {/* Schneefall-Bereich: reicht nur bis und mit dem Bergbild und liegt hinter den Inhalten */}
       <div className="relative">
         {data.heroSnow !== false && <Snowfall />}
         <main>
           <Hero />
           <Me />
-          <Setup />
           <Gallery />
           <Spots />
+          <Setup />
           <Inquiries />
         </main>
         <MountainDivider />

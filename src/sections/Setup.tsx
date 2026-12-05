@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import Section from '../components/Section'
+import SnowboardShowcase from '../components/SnowboardShowcase'
 import { useSiteData } from '../data/siteStore'
 
 export default function Setup() {
@@ -11,12 +12,7 @@ export default function Setup() {
 
   return (
     <Section id="setup" title="Setup">
-      {data.stance && (
-        <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-white/10 bg-zinc-950 px-5 py-2">
-          <span className="text-xs font-extrabold uppercase italic tracking-wider text-monster">Stance</span>
-          <span className="text-sm font-bold italic text-white">{data.stance}</span>
-        </div>
-      )}
+      <SnowboardShowcase stance={data.stance} setup={data.setup} />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {data.setup.map((item, idx) => (

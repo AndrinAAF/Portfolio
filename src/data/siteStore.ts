@@ -5,8 +5,15 @@ import { initialSpots, type Spot } from './spots'
 export type GalleryItem = {
   id: string
   src: string
-  mediaType: 'image' | 'video'
+  mediaType: 'image' | 'video' | 'youtube-short'
   caption: string
+  youtubeId?: string
+}
+
+export type YoutubeShort = {
+  youtubeId: string
+  title: string
+  publishedAt: string
 }
 
 export type GearItem = {
@@ -45,6 +52,8 @@ export type InquiryMessage = {
 
 export type SiteData = {
   heroSnow: boolean
+  youtubeShortsEnabled: boolean
+  hiddenShortIds: string[]
   riderProfile: RiderProfile
   about: string[]
   spots: Spot[]
@@ -102,6 +111,8 @@ export const DEFAULT_CONTACT: ContactConfig = {
 
 const DEFAULT_SITE_DATA: SiteData = {
   heroSnow: true,
+  youtubeShortsEnabled: true,
+  hiddenShortIds: [],
   riderProfile: DEFAULT_RIDER_PROFILE,
   about: defaultAbout,
   spots: initialSpots,
@@ -145,6 +156,8 @@ function normalizeSiteData(json: Partial<SiteData>): SiteData {
   const rawProfile = (json.riderProfile ?? {}) as Partial<RiderProfile>
   return {
     heroSnow: typeof json.heroSnow === 'boolean' ? json.heroSnow : true,
+    youtubeShortsEnabled: typeof json.youtubeShortsEnabled === 'boolean' ? json.youtubeShortsEnabled : true,
+    hiddenShortIds: Array.isArray(json.hiddenShortIds) ? json.hiddenShortIds : [],
     riderProfile: {
       fullName:
         typeof rawProfile.fullName === 'string' && rawProfile.fullName.trim()
@@ -375,4 +388,32 @@ export async function deleteInquiry(id: string): Promise<void> {
     },
     body: JSON.stringify({ id }),
   })
+}
+
+let cachedShorts: YoutubeShort[] | null = null
+let inflightShorts: Promise<YoutubeShort[]> | null = null
+
+export function fetchYoutubeShorts(forceRefresh = false): Promise<YoutubeShort[]> {
+  if (!forceRefresh && cachedShorts) return Promise.resolve(cachedShorts)
+  if (!forceRefresh && inflightShorts) return inflightShorts
+
+  const req = (async () => {
+    try {
+      const res = await fetch(forceRefresh ? '/api/youtube-shorts?refresh=1' : '/api/youtube-shorts', {
+        cache: 'no-store',
+      })
+      if (!res.ok) return cachedShorts ?? []
+      const json = (await res.json()) as { shorts?: YoutubeShort[] }
+      const list = Array.isArray(json.shorts) ? json.shorts : []
+      cachedShorts = list
+      return list
+    } catch {
+      return cachedShorts ?? []
+    }
+  })().finally(() => {
+    inflightShorts = null
+  })
+
+  if (!forceRefresh) inflightShorts = req
+  return req
 }
